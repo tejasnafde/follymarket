@@ -31,6 +31,7 @@ Deploy, both idempotent, no CI:
 npx wrangler deploy                        # frontend + edge, from the repo root
 cd api && gcloud --configuration=personal run deploy follymarket-api \
   --project teejayproject --region asia-south1 --source . --allow-unauthenticated \
+  --service-account follymarket-api@teejayproject.iam.gserviceaccount.com \
   --set-secrets=FOLLYMARKET_CONFIG=follymarket-config:latest
 ```
 
@@ -38,6 +39,11 @@ cd api && gcloud --configuration=personal run deploy follymarket-api \
 per-value refs detach. Plain env vars (`FOLLY_ADMIN_EMAIL`, `FOLLY_JOIN_CODE`,
 `FOLLY_VAPID_PUBLIC`, ...) are not in the command and carry over from the live
 service. On Cloud Run the API refuses to start without `FOLLYMARKET_CONFIG`.
+
+The API runs as its own service account `follymarket-api@` (2026-12-25), not the
+default compute account. It can use Firestore `(default)` and read the secret
+`follymarket-config`, nothing else. A new Google API call or secret needs its own
+grant on that account first.
 
 **One thing is not done: the Google sign-in provider is not enabled yet.** Until
 someone clicks it on in the Firebase console (Authentication > Sign-in method >
